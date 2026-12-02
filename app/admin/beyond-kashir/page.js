@@ -10,8 +10,16 @@ import {
   jammuCollections,
   JOURNEY_STATUS,
 } from '@/lib/beyondKashirData'
+import {
+  ladakhCoreLayers as initialLadakhLayers,
+  ladakhExperienceCollections as initialLadakhExperiences,
+  ladakhSpecialCollections as initialLadakhSpecial,
+  ladakhItineraries as initialLadakhItineraries,
+  ladakhJourneyCategories,
+  ladakhStories as initialLadakhStories,
+} from '@/lib/ladakhData'
 
-const STORAGE_KEY = 'kashir_wath_beyond_cms_v1'
+const STORAGE_KEY = 'kashir_wath_beyond_cms_v2'
 
 function loadInitialCms() {
   if (typeof window !== 'undefined') {
@@ -19,21 +27,26 @@ function loadInitialCms() {
       const saved = localStorage.getItem(STORAGE_KEY)
       if (saved) return JSON.parse(saved)
     } catch {
-      // Fallback to bundled data
+      // fallback
     }
   }
   return {
     destinations: initialDestinations,
     journeys: initialJourneys,
+    ladakhLayers: initialLadakhLayers,
+    ladakhExperiences: initialLadakhExperiences,
+    ladakhSpecials: initialLadakhSpecial,
+    ladakhItineraries: initialLadakhItineraries,
+    ladakhStories: initialLadakhStories,
   }
 }
 
 export default function BeyondKashirCmsPage() {
   const [cms, setCms] = useState(loadInitialCms)
-  const [activeTab, setActiveTab] = useState('journeys')
+  const [activeTab, setActiveTab] = useState('ladakh_itineraries')
   const [notice, setNotice] = useState('')
 
-  // New Destination form state
+  // Jammu Forms
   const [newDest, setNewDest] = useState({
     name: '',
     slug: '',
@@ -44,8 +57,6 @@ export default function BeyondKashirCmsPage() {
     background: '',
     seoTitle: '',
   })
-
-  // New Journey form state
   const [newJourney, setNewJourney] = useState({
     title: '',
     slug: '',
@@ -57,38 +68,195 @@ export default function BeyondKashirCmsPage() {
     overview: '',
   })
 
+  // Ladakh Forms
+  const [newLadakhPillar, setNewLadakhPillar] = useState({
+    kind: 'layer',
+    name: '',
+    slug: '',
+    tagline: '',
+    meaning: '',
+    bestTime: '',
+    seoTitle: '',
+  })
+
+  const [newLadakhItinerary, setNewLadakhItinerary] = useState({
+    title: '',
+    slug: '',
+    primaryCategory: 'cultural',
+    additionalCategories: ['slow'],
+    layerTags: ['dharma'],
+    experienceTags: ['lok'],
+    specialCollections: [],
+    seasonVisibility: ['Summer', 'Autumn'],
+    duration: '6 Days / 5 Nights',
+    status: 'active',
+    featured: false,
+    intro: '',
+  })
+
   const persist = (next) => {
     setCms(next)
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-      setNotice('Saved to local CMS workspace.')
+      setNotice('Saved changes to Beyond Kashir & Ladakh CMS store.')
     } catch {
       setNotice('Updated in memory.')
     }
   }
 
+  const toggleMultiTag = (field, value) => {
+    setNewLadakhItinerary((prev) => {
+      const exists = prev[field].includes(value)
+      return {
+        ...prev,
+        [field]: exists ? prev[field].filter((x) => x !== value) : [...prev[field], value],
+      }
+    })
+  }
+
+  const handleAddLadakhItinerary = (e) => {
+    e.preventDefault()
+    const slug =
+      newLadakhItinerary.slug.trim() ||
+      newLadakhItinerary.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const record = {
+      slug,
+      title: newLadakhItinerary.title,
+      status: newLadakhItinerary.status,
+      featured: newLadakhItinerary.featured,
+      primaryCategory: newLadakhItinerary.primaryCategory,
+      additionalCategories: newLadakhItinerary.additionalCategories,
+      layerTags: newLadakhItinerary.layerTags,
+      experienceTags: newLadakhItinerary.experienceTags,
+      specialCollections: newLadakhItinerary.specialCollections,
+      seasonVisibility: newLadakhItinerary.seasonVisibility,
+      heroImage: '/images/winter.jpg',
+      intro: newLadakhItinerary.intro,
+      narrative: newLadakhItinerary.intro,
+      departurePoint: 'Leh Airport (IXL)',
+      arrivalPoint: 'Leh (IXL)',
+      duration: newLadakhItinerary.duration,
+      totalDistance: 'Custom overland route',
+      accommodationCategory: 'Boutique Heritage & Selected Camps',
+      mealPlan: 'Breakfast & Dinner',
+      transportDetails: 'Private SUV with medical oxygen support',
+      specialExperiences: ['Curated cultural & Himalayan exploration'],
+      bestSeason: newLadakhItinerary.seasonVisibility.join(', '),
+      groupSize: 'Private (2–6 guests)',
+      difficulty: 'Moderate',
+      importantInfo: 'Includes acclimatisation pacing & oxygen readiness.',
+      inclusions: ['Selected accommodation, private SUV & permits'],
+      exclusions: ['Airfare & personal travel insurance'],
+      dayWise: [],
+      seo: {
+        title: `${newLadakhItinerary.title} | Ladakh Beyond Kashir`,
+        description: newLadakhItinerary.intro,
+      },
+    }
+    persist({ ...cms, ladakhItineraries: [record, ...cms.ladakhItineraries] })
+    setNewLadakhItinerary({
+      title: '',
+      slug: '',
+      primaryCategory: 'cultural',
+      additionalCategories: ['slow'],
+      layerTags: ['dharma'],
+      experienceTags: ['lok'],
+      specialCollections: [],
+      seasonVisibility: ['Summer', 'Autumn'],
+      duration: '6 Days / 5 Nights',
+      status: 'active',
+      featured: false,
+      intro: '',
+    })
+  }
+
+  const handleAddLadakhPillar = (e) => {
+    e.preventDefault()
+    const slug =
+      newLadakhPillar.slug.trim() ||
+      newLadakhPillar.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    const item = {
+      slug,
+      kind: newLadakhPillar.kind,
+      number: 'NEW',
+      name: newLadakhPillar.name,
+      tagline: newLadakhPillar.tagline,
+      meaning: newLadakhPillar.meaning,
+      heroImage: '/images/winter.jpg',
+      represents: newLadakhPillar.meaning,
+      intro: [newLadakhPillar.meaning],
+      discoverList: ['Custom curated experiences'],
+      keyDestinations: ['Ladakh'],
+      bestTime: newLadakhPillar.bestTime || 'May — October',
+      relatedCollections: [],
+      seo: {
+        title: newLadakhPillar.seoTitle || `${newLadakhPillar.name} | Ladakh`,
+        description: newLadakhPillar.meaning,
+      },
+    }
+
+    if (newLadakhPillar.kind === 'layer') {
+      persist({ ...cms, ladakhLayers: [...cms.ladakhLayers, item] })
+    } else if (newLadakhPillar.kind === 'experience') {
+      persist({ ...cms, ladakhExperiences: [...cms.ladakhExperiences, item] })
+    } else {
+      persist({ ...cms, ladakhSpecials: [...cms.ladakhSpecials, item] })
+    }
+    setNewLadakhPillar({
+      kind: 'layer',
+      name: '',
+      slug: '',
+      tagline: '',
+      meaning: '',
+      bestTime: '',
+      seoTitle: '',
+    })
+  }
+
+  const toggleLadakhFeatured = (slug) => {
+    persist({
+      ...cms,
+      ladakhItineraries: cms.ladakhItineraries.map((it) =>
+        it.slug === slug ? { ...it, featured: !it.featured } : it
+      ),
+    })
+  }
+
+  const updateLadakhItineraryStatus = (slug, status) => {
+    persist({
+      ...cms,
+      ladakhItineraries: cms.ladakhItineraries.map((it) =>
+        it.slug === slug ? { ...it, status } : it
+      ),
+    })
+  }
+
+  const deleteLadakhItinerary = (slug) => {
+    persist({
+      ...cms,
+      ladakhItineraries: cms.ladakhItineraries.filter((it) => it.slug !== slug),
+    })
+  }
+
   const updateJourneyStatus = (slug, status) => {
-    const next = {
+    persist({
       ...cms,
       journeys: cms.journeys.map((j) => (j.slug === slug ? { ...j, status } : j)),
-    }
-    persist(next)
+    })
   }
 
   const deleteJourney = (slug) => {
-    const next = {
+    persist({
       ...cms,
       journeys: cms.journeys.filter((j) => j.slug !== slug),
-    }
-    persist(next)
+    })
   }
 
   const deleteDestination = (slug) => {
-    const next = {
+    persist({
       ...cms,
       destinations: cms.destinations.filter((d) => d.slug !== slug),
-    }
-    persist(next)
+    })
   }
 
   const handleAddDestination = (e) => {
@@ -168,15 +336,23 @@ export default function BeyondKashirCmsPage() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = 'beyond-kashir-cms-export.json'
+    a.download = 'kashir-wath-beyond-cms-export.json'
     a.click()
     URL.revokeObjectURL(url)
   }
 
   const handleReset = () => {
     localStorage.removeItem(STORAGE_KEY)
-    setCms({ destinations: initialDestinations, journeys: initialJourneys })
-    setNotice('Reset to default Beyond Kashir content.')
+    setCms({
+      destinations: initialDestinations,
+      journeys: initialJourneys,
+      ladakhLayers: initialLadakhLayers,
+      ladakhExperiences: initialLadakhExperiences,
+      ladakhSpecials: initialLadakhSpecial,
+      ladakhItineraries: initialLadakhItineraries,
+      ladakhStories: initialLadakhStories,
+    })
+    setNotice('Reset to default Beyond Kashir & Ladakh content.')
   }
 
   return (
@@ -184,8 +360,8 @@ export default function BeyondKashirCmsPage() {
       <PageHero
         image="/images/discover.jpg"
         label="Owner CMS Studio"
-        title="Beyond Kashir Content Manager"
-        subtitle="Manage journey availability statuses, destinations, layers, and SEO metadata without developer intervention."
+        title="Beyond Kashir & Ladakh CMS"
+        subtitle="Manage Jammu & Ladakh layers, experiences, special collections, central multi-tagged itineraries, featured flags, and SEO metadata."
         breadcrumbs={[
           { label: 'Beyond Kashir', href: '/beyond-kashir' },
           { label: 'CMS Studio' },
@@ -208,28 +384,26 @@ export default function BeyondKashirCmsPage() {
               borderBottom: '1px solid rgba(255,255,255,0.08)',
             }}
           >
-            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                className={`btn btn-sm ${activeTab === 'journeys' ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => setActiveTab('journeys')}
-              >
-                Journeys ({cms.journeys.length})
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${activeTab === 'destinations' ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => setActiveTab('destinations')}
-              >
-                Destinations ({cms.destinations.length})
-              </button>
-              <button
-                type="button"
-                className={`btn btn-sm ${activeTab === 'layers' ? 'btn-primary' : 'btn-outline'}`}
-                onClick={() => setActiveTab('layers')}
-              >
-                Layers & Collections ({jammuLayers.length + jammuCollections.length})
-              </button>
+            <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+              {[
+                { key: 'ladakh_itineraries', label: `Ladakh Itineraries (${cms.ladakhItineraries.length})` },
+                {
+                  key: 'ladakh_architecture',
+                  label: `Ladakh Layers & Collections (${cms.ladakhLayers.length + cms.ladakhExperiences.length + cms.ladakhSpecials.length})`,
+                },
+                { key: 'journeys', label: `Jammu Journeys (${cms.journeys.length})` },
+                { key: 'destinations', label: `Jammu Destinations (${cms.destinations.length})` },
+                { key: 'layers', label: `Jammu Layers (${jammuLayers.length + jammuCollections.length})` },
+              ].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  className={`btn btn-sm ${activeTab === t.key ? 'btn-primary' : 'btn-outline'}`}
+                  onClick={() => setActiveTab(t.key)}
+                >
+                  {t.label}
+                </button>
+              ))}
             </div>
 
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
@@ -258,12 +432,265 @@ export default function BeyondKashirCmsPage() {
             </div>
           )}
 
-          {/* JOURNEYS STATUS & MANAGEMENT */}
+          {/* TAB 1: LADAKH MULTI-TAGGED ITINERARIES */}
+          {activeTab === 'ladakh_itineraries' && (
+            <div style={{ display: 'grid', gap: '2rem' }}>
+              <div className="card" style={{ padding: 'var(--space-6)' }}>
+                <h3 className="card-title" style={{ marginBottom: '0.5rem' }}>
+                  Central Ladakh Itinerary Database (Part 6 & Part 9)
+                </h3>
+                <p style={{ fontSize: 'var(--text-xs)', marginBottom: '1.5rem' }}>
+                  Single canonical itinerary records tagged across multiple Categories, Core Layers, Experiences & Special Collections.
+                </p>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+                  {cms.ladakhItineraries.map((it) => {
+                    const meta = JOURNEY_STATUS[it.status] || JOURNEY_STATUS.active
+                    return (
+                      <div
+                        key={it.slug}
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'center',
+                          flexWrap: 'wrap',
+                          gap: '1rem',
+                          padding: '1rem',
+                          background: 'rgba(255,255,255,0.02)',
+                          border: '1px solid rgba(255,255,255,0.07)',
+                          borderRadius: 'var(--radius-md)',
+                        }}
+                      >
+                        <div style={{ maxWidth: '620px' }}>
+                          <span style={{ fontSize: '0.7rem', color: 'var(--color-gold)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+                            Primary: {it.primaryCategory} &bull; {it.duration} &bull; Seasons: {it.seasonVisibility.join(', ')}
+                          </span>
+                          <h4 style={{ margin: '0.25rem 0', fontSize: 'var(--text-lg)' }}>
+                            {it.title}{' '}
+                            {it.featured && (
+                              <span style={{ fontSize: '0.68rem', color: '#0A0A0A', background: 'var(--color-gold)', padding: '2px 7px', borderRadius: '9999px', marginLeft: '0.4rem' }}>
+                                FEATURED
+                              </span>
+                            )}
+                          </h4>
+                          <p style={{ margin: 0, fontSize: 'var(--text-xs)', color: meta.color }}>
+                            Layers: [{it.layerTags.join(', ')}] &bull; Experiences: [{it.experienceTags.join(', ')}]
+                          </p>
+                        </div>
+
+                        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => toggleLadakhFeatured(it.slug)}
+                            className={`btn btn-sm ${it.featured ? 'btn-primary' : 'btn-outline'}`}
+                          >
+                            {it.featured ? 'Featured ★' : 'Set Featured'}
+                          </button>
+                          <select
+                            aria-label={`Status for ${it.title}`}
+                            value={it.status}
+                            onChange={(e) => updateLadakhItineraryStatus(it.slug, e.target.value)}
+                            className="form-select"
+                            style={{ width: 'auto', padding: '0.4rem 0.75rem', fontSize: 'var(--text-xs)' }}
+                          >
+                            <option value="active">Active</option>
+                            <option value="upcoming">Upcoming</option>
+                            <option value="enquiry_only">Enquiry Only</option>
+                            <option value="unavailable">Temporarily Unavailable</option>
+                          </select>
+                          <Link
+                            href={`/beyond-kashir/ladakh/journeys/${it.slug}`}
+                            className="btn btn-outline btn-sm"
+                          >
+                            View
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => deleteLadakhItinerary(it.slug)}
+                            className="btn btn-ghost btn-sm"
+                            style={{ color: '#e57373' }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {/* Add Multi-Tagged Ladakh Itinerary */}
+              <form onSubmit={handleAddLadakhItinerary} className="card" style={{ padding: 'var(--space-6)', display: 'grid', gap: '1rem' }}>
+                <h3 className="card-title">Add New Multi-Tagged Ladakh Itinerary</h3>
+                <div className="form-grid">
+                  <input
+                    required
+                    className="form-input"
+                    placeholder="Itinerary Name *"
+                    value={newLadakhItinerary.title}
+                    onChange={(e) => setNewLadakhItinerary({ ...newLadakhItinerary, title: e.target.value })}
+                  />
+                  <input
+                    className="form-input"
+                    placeholder="Editable SEO URL Slug (auto if blank)"
+                    value={newLadakhItinerary.slug}
+                    onChange={(e) => setNewLadakhItinerary({ ...newLadakhItinerary, slug: e.target.value })}
+                  />
+                </div>
+                <div className="form-grid">
+                  <select
+                    className="form-select"
+                    value={newLadakhItinerary.primaryCategory}
+                    onChange={(e) => setNewLadakhItinerary({ ...newLadakhItinerary, primaryCategory: e.target.value })}
+                  >
+                    {ladakhJourneyCategories.map((c) => (
+                      <option key={c.slug} value={c.slug}>
+                        Primary Category: {c.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    className="form-input"
+                    placeholder="Duration (e.g. 7 Days / 6 Nights)"
+                    value={newLadakhItinerary.duration}
+                    onChange={(e) => setNewLadakhItinerary({ ...newLadakhItinerary, duration: e.target.value })}
+                  />
+                </div>
+
+                <div style={{ display: 'grid', gap: '0.75rem' }}>
+                  <div>
+                    <span className="form-label">Associate Core Layers:</span>
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+                      {cms.ladakhLayers.map((l) => (
+                        <button
+                          key={l.slug}
+                          type="button"
+                          onClick={() => toggleMultiTag('layerTags', l.slug)}
+                          className={`btn btn-sm ${newLadakhItinerary.layerTags.includes(l.slug) ? 'btn-primary' : 'btn-outline'}`}
+                        >
+                          {l.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="form-label">Associate Experience Collections:</span>
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', marginTop: '0.35rem' }}>
+                      {cms.ladakhExperiences.map((ex) => (
+                        <button
+                          key={ex.slug}
+                          type="button"
+                          onClick={() => toggleMultiTag('experienceTags', ex.slug)}
+                          className={`btn btn-sm ${newLadakhItinerary.experienceTags.includes(ex.slug) ? 'btn-primary' : 'btn-outline'}`}
+                        >
+                          {ex.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <textarea
+                  required
+                  className="form-textarea"
+                  placeholder="Storytelling intro / narrative..."
+                  value={newLadakhItinerary.intro}
+                  onChange={(e) => setNewLadakhItinerary({ ...newLadakhItinerary, intro: e.target.value })}
+                />
+                <div>
+                  <button type="submit" className="btn btn-primary">
+                    Publish Central Itinerary Record
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* TAB 2: LADAKH EXTENSIBLE ARCHITECTURE (LAYERS / EXPERIENCES / SPECIALS) */}
+          {activeTab === 'ladakh_architecture' && (
+            <div style={{ display: 'grid', gap: '2rem' }}>
+              <div className="feature-grid">
+                {[...cms.ladakhLayers, ...cms.ladakhExperiences, ...cms.ladakhSpecials].map((item) => {
+                  const href =
+                    item.kind === 'layer'
+                      ? `/beyond-kashir/ladakh/explore/${item.slug}`
+                      : item.kind === 'experience'
+                      ? `/beyond-kashir/ladakh/experiences/${item.slug}`
+                      : `/beyond-kashir/ladakh/special/${item.slug}`
+                  return (
+                    <div key={`${item.kind}-${item.slug}`} className="card" style={{ padding: 'var(--space-6)' }}>
+                      <span className="card-label">
+                        {item.kind.toUpperCase()} &bull; {item.tagline}
+                      </span>
+                      <h3 className="card-title">{item.name}</h3>
+                      <p className="card-text" style={{ marginBottom: '1rem' }}>
+                        {item.meaning}
+                      </p>
+                      <Link href={href} className="btn btn-outline btn-sm">
+                        View Landing Page →
+                      </Link>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <form onSubmit={handleAddLadakhPillar} className="card" style={{ padding: 'var(--space-6)', display: 'grid', gap: '1rem' }}>
+                <h3 className="card-title">Add New Ladakh Layer, Experience, or Special Collection</h3>
+                <div className="form-grid">
+                  <select
+                    className="form-select"
+                    value={newLadakhPillar.kind}
+                    onChange={(e) => setNewLadakhPillar({ ...newLadakhPillar, kind: e.target.value })}
+                  >
+                    <option value="layer">Core Layer</option>
+                    <option value="experience">Experience Collection</option>
+                    <option value="special">Special Journey Collection</option>
+                  </select>
+                  <input
+                    required
+                    className="form-input"
+                    placeholder="Category Name *"
+                    value={newLadakhPillar.name}
+                    onChange={(e) => setNewLadakhPillar({ ...newLadakhPillar, name: e.target.value })}
+                  />
+                </div>
+                <div className="form-grid">
+                  <input
+                    required
+                    className="form-input"
+                    placeholder="Tagline (e.g. Sacred Horizons) *"
+                    value={newLadakhPillar.tagline}
+                    onChange={(e) => setNewLadakhPillar({ ...newLadakhPillar, tagline: e.target.value })}
+                  />
+                  <input
+                    className="form-input"
+                    placeholder="Editable SEO Slug (auto if blank)"
+                    value={newLadakhPillar.slug}
+                    onChange={(e) => setNewLadakhPillar({ ...newLadakhPillar, slug: e.target.value })}
+                  />
+                </div>
+                <textarea
+                  required
+                  className="form-textarea"
+                  placeholder="Meaning & Editorial Introduction..."
+                  value={newLadakhPillar.meaning}
+                  onChange={(e) => setNewLadakhPillar({ ...newLadakhPillar, meaning: e.target.value })}
+                />
+                <div>
+                  <button type="submit" className="btn btn-primary">
+                    Add Ladakh Category
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* TAB 3: JAMMU JOURNEYS */}
           {activeTab === 'journeys' && (
             <div style={{ display: 'grid', gap: '2rem' }}>
               <div className="card" style={{ padding: 'var(--space-6)' }}>
                 <h3 className="card-title" style={{ marginBottom: '1rem' }}>
-                  Journey Status Control
+                  Jammu Journey Status Control
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                   {cms.journeys.map((j) => {
@@ -322,7 +749,7 @@ export default function BeyondKashirCmsPage() {
               </div>
 
               <form onSubmit={handleAddJourney} className="card" style={{ padding: 'var(--space-6)', display: 'grid', gap: '1rem' }}>
-                <h3 className="card-title">Add New Journey</h3>
+                <h3 className="card-title">Add New Beyond Kashir Journey</h3>
                 <div className="form-grid">
                   <input
                     required
@@ -387,12 +814,12 @@ export default function BeyondKashirCmsPage() {
             </div>
           )}
 
-          {/* DESTINATIONS MANAGEMENT */}
+          {/* TAB 4: JAMMU DESTINATIONS */}
           {activeTab === 'destinations' && (
             <div style={{ display: 'grid', gap: '2rem' }}>
               <div className="card" style={{ padding: 'var(--space-6)' }}>
                 <h3 className="card-title" style={{ marginBottom: '1rem' }}>
-                  Canonical Destinations
+                  Canonical Jammu Destinations
                 </h3>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                   {cms.destinations.map((d) => (
@@ -491,7 +918,7 @@ export default function BeyondKashirCmsPage() {
             </div>
           )}
 
-          {/* LAYERS & COLLECTIONS OVERVIEW */}
+          {/* TAB 5: JAMMU LAYERS */}
           {activeTab === 'layers' && (
             <div className="feature-grid">
               {[...jammuLayers, ...jammuCollections].map((item) => (

@@ -4,6 +4,12 @@ import {
   beyondDestinations,
   beyondJourneys,
 } from '@/lib/beyondKashirData'
+import {
+  ladakhCoreLayers,
+  ladakhExperienceCollections,
+  ladakhSpecialCollections,
+  ladakhItineraries,
+} from '@/lib/ladakhData'
 
 export default function sitemap() {
   const baseUrl = 'https://kashirwath.com'
@@ -54,6 +60,7 @@ export default function sitemap() {
     '/beyond-kashir',
     '/beyond-kashir/jammu',
     '/beyond-kashir/ladakh',
+    '/beyond-kashir/ladakh/journeys',
     '/beyond-kashir/journeys',
   ]
 
@@ -66,12 +73,28 @@ export default function sitemap() {
   const journeyRoutes = beyondJourneys.map(
     (j) => `/beyond-kashir/journeys/${j.slug}`
   )
+  const ladakhLayerRoutes = ladakhCoreLayers.map(
+    (l) => `/beyond-kashir/ladakh/explore/${l.slug}`
+  )
+  const ladakhExperienceRoutes = ladakhExperienceCollections.map(
+    (e) => `/beyond-kashir/ladakh/experiences/${e.slug}`
+  )
+  const ladakhSpecialRoutes = ladakhSpecialCollections.map(
+    (s) => `/beyond-kashir/ladakh/special/${s.slug}`
+  )
+  const ladakhItineraryRoutes = ladakhItineraries.map(
+    (it) => `/beyond-kashir/ladakh/journeys/${it.slug}`
+  )
 
   return [
     ...staticRoutes,
     ...jammuPillarRoutes,
     ...destinationRoutes,
     ...journeyRoutes,
+    ...ladakhLayerRoutes,
+    ...ladakhExperienceRoutes,
+    ...ladakhSpecialRoutes,
+    ...ladakhItineraryRoutes,
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,

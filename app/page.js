@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
+import HeroMarquee from '@/components/HeroMarquee'
 
 const layers = [
   {
@@ -157,6 +158,7 @@ export default function Home() {
           <span>Explore</span>
           <div className="hero-scroll-line" />
         </a>
+        <HeroMarquee />
       </section>
 
       {/* ===== WHAT IS KASHIR WATH ===== */}
